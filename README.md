@@ -1,6 +1,6 @@
 # Meridian AI  
 
-A small web app that does two jobs, using AI: 
+A small Procurement Intelligence web app that does two jobs, using AI: 
  
 1. **Ask questions about your documents.** Upload PDFs (policies, contracts, reports), then ask in plain English. The app answers using only what is in your documents.
 2. **Check a purchase before paying.** Paste a purchase request. Three AI "specialists" review it (risk, tax, accounting). A final "CFO" step writes one short memo with a decision.
@@ -9,59 +9,6 @@ It is built to **learn from**. The company in the examples, *Aldermoor Industrie
 
 > The "checks" in the audit are done by the AI from its general knowledge (only the exchange-rate check uses a live data source). This is a demo of how such a system is built, **not** a real compliance tool. 
 
-**New here? Read the [Learner Guide](docs/README.md)**: the story, every file explained, exercises and examples.
-
-**Jump to:** [Learn in depth](#learn-in-depth) · [Technologies](#the-technologies-in-plain-words) · [How it fits together](#how-it-fits-together) · [Why many files?](#why-is-the-code-split-into-many-files) · [What is in this repo](#whats-in-this-repo) · [Run it on your computer](#run-it-on-your-computer) · [Why the cloud?](#why-would-you-need-the-cloud) · [Settings](#settings) · [Problems](#common-problems)
-
----
-
-## Learn in depth
-
-This README is the short version. The [`docs/`](docs/README.md) folder explains everything step by step:
-
-| If you want to… | Read |
-|---|---|
-| Understand the problem the app solves | [The case](docs/01-the-case.md) |
-| See how it all fits together | [The big picture](docs/02-the-big-picture.md) |
-| Learn the basic words (repo, `.env`, API…) | [Basics for newcomers](docs/03-basics-for-newcomers.md) |
-| See every folder and **why the code is split** | [Project tour](docs/04-project-tour.md) |
-| Understand every file | [Backend](docs/05-backend-files.md) · [Frontend](docs/06-frontend-files.md) · [Root files](docs/07-root-and-config-files.md) |
-| Follow a request from button to answer | [Follow a request](docs/08-follow-a-request.md) |
-| Learn FastAPI, settings and logging, RAG, agents | [09](docs/09-fastapi-explained.md) · [10](docs/10-settings-and-logging.md) · [11](docs/11-rag-explained.md) · [12](docs/12-agents-explained.md) |
-| See how it is packed and set up in the cloud | [Docker](docs/13-docker-and-cloud-run.md) · [GitHub Actions](docs/14-provisioning-and-github-actions.md) |
-| Check what you need, and the **$300 free credit** | [Requirements and costs](docs/15-requirements-accounts-costs.md) |
-| Practise | [Exercises](docs/16-exercises.md) · [runnable examples](docs/examples/README.md) |
-| Fix an error | [Troubleshooting](docs/18-troubleshooting.md) |
-
-> **Is Terraform used?** No. The cloud is set up by GitHub Actions running `gcloud` commands (see [docs/14](docs/14-provisioning-and-github-actions.md))
-
----
-
-## The technologies, in plain words
-
-Think of a **restaurant**. Each technology plays one part.
-
-| Technology | What it is | Restaurant analogy |
-|---|---|---|
-| **React** (frontend) | The web page you click on | The dining room, menu and buttons |
-| **FastAPI** (Python) | Receives requests from the page and sends back answers | The **waiter**: takes your order to the kitchen and brings the food back |
-| **Pydantic** | Checks that requests are filled in correctly | The order form: "you forgot the table number" |
-| **LangChain** | A toolkit for connecting AI steps together | The kitchen's recipe book and workflow |
-| **Gemini** (Google's AI model) | Reads text and writes answers | The **chef** |
-| **Embeddings** | Turn text into a list of numbers that capture its *meaning* | GPS coordinates for ideas: similar ideas get nearby coordinates |
-| **Vertex AI Vector Search** | A database that finds the stored text closest in meaning to your question | A library catalogue organised by *meaning*, not by title |
-| **Chroma** | The same kind of database, but a folder on your laptop (used when `APP_MODE=local`) | A home bookshelf with the same catalogue system |
-| **RAG** (Retrieval-Augmented Generation) | Find the right pages first, then answer from them | An **open-book exam**: the chef checks the cookbook before answering |
-| **Agents and tools** | AI that can decide to run small programs (tools) to get facts | A chef who can use a scale, a thermometer and a timer |
-| **Middleware** (LangChain v1) | Checks that wrap every agent step: hide e-mails, stop loops, retry errors, log tool calls | The kitchen's head of hygiene and safety, watching every step |
-| **Cloud Storage** | Keeps files in Google Cloud | A filing cabinet |
-| **Docker** | Packs the app and everything it needs into one box | A lunchbox: opens the same anywhere |
-| **Cloud Run** | Runs that box on the internet, only when someone visits | A pop-up shop that opens only when customers arrive |
-| **Secret Manager** | Stores passwords and keys safely | A safe |
-| **GitHub Actions** | Builds and delivers the app automatically | A delivery robot |
-| **Logging** (structlog) | The app writes down what it does | The kitchen's diary: when something goes wrong, you read it |
-
----
 
 ## How it fits together
 
@@ -102,24 +49,6 @@ Think of a **restaurant**. Each technology plays one part.
 
 ---
 
-## Why is the code split into many files?
-
-You could put everything in one file. For a ten-line experiment that is fine. For a real app it becomes a problem. Think of a kitchen where everyone cooks on one table: you cannot find anything, people get in each other's way, and one spill ruins every dish.
-
-The app is split so that **each folder and file has one job**, like stations in a kitchen:
-
-| Problem with one big file | How splitting helps |
-|---|---|
-| Hard to find things ("where is the tax prompt?") | The name tells you where to look |
-| Changing one thing can break another | A change stays inside its own file |
-| Hard to test ("it needs the internet just to start") | Parts can be tested alone |
-| Copy-pasted code drifts apart | One function is written once and reused |
-| Many people editing the same file clash | People work in different files |
-| Intimidating to read | Read one small file at a time |
-
-**Rule of thumb:** *one file, one job.* The web layer does not know how AI works. The AI code does not know what a web address is.
-
----
 
 ## What's in this repo
 
@@ -163,37 +92,6 @@ api  →  rag, agent  →  config, logger
 
 ---
 
-## Run it on your computer
-
-### What you need
-
-| For | You need |
-|---|---|
-| Everything | **Python 3.12**, **Git**. For the web page also **Node.js 20+** |
-| Local mode (audit **and** document Q&A) | Only a free **Gemini API key** from https://aistudio.google.com/apikey |
-| Cloud mode | A **Google Cloud** project (see [DEPLOY.md](DEPLOY.md)) |
-
-### Local or cloud? One switch
-
-`APP_MODE` in `.env` decides where the app keeps its data. Nothing else in the code changes.
-
-| | `APP_MODE=local` (default) | `APP_MODE=cloud` |
-|---|---|---|
-| Chat model | Gemini API (API key) | Gemini API (key from Secret Manager) |
-| Embeddings | `gemini-embedding-001` via Gemini API | `text-embedding-005` via Vertex AI |
-| Vector database | **Chroma**, a folder on your disk (`.meridian/chroma`) | **Vertex AI Vector Search** |
-| Uploaded PDFs | `.meridian/uploads/` | Cloud Storage bucket |
-| Logs | `logs/` folder | `logs/` + copied to the bucket on shutdown |
-| Google Cloud project needed? | **No** | Yes |
-
-The System Status tab (and `GET /api/status`) shows which mode is running.
-
-### Quick start: everything locally (about 10 minutes, no Google Cloud)
-
-```bash
-# 1. Get the code (or download the ZIP from GitHub and unzip it)
-git clone https://github.com/mayank953/meridian-ai-learner.git
-cd meridian-ai-learner
 
 # 2. Make a private Python environment and install the packages
 python3.12 -m venv .venv
